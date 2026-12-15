@@ -48,3 +48,10 @@ Numbers come from the MigiSpace brief: pilot plot 2,400 sq ft, 6 containers, 12 
 - Fields: Name, Phone, Email, Location (city / area), Message
 - Button: Send message
 - Success: "Your email app will open with your message. Press send and we'll reply soon."
+
+## v0.2 update (2026-12-15): MigiSpace picks the best use for each plot
+MigiSpace is not limited to PG, co-working and short stays. For each plot, MigiSpace studies its **size, location and local demand** and decides the best use. Possible uses:
+PG rooms · Co-working space · Short stays · Sports turf · Kids activity centre · Tuition centre · Food court · Storage space.
+- No fixed minimum plot size: small plots suit storage or a tuition room, larger ones a turf, food court or PG block.
+- The 2,400 sq ft / 6 units / 12 tenants / ₹15,000 figures are shown only as **one example (a PG site)**.
+- Investor returns are paid from total site income (rent and fees), not only tenant rent.
