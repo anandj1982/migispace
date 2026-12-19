@@ -1,7 +1,7 @@
 // MigiSpace showcase site: small, dependency-free script.
 
 // >>> Set your public contact email here to switch on the contact form. <<<
-var MIGISPACE_CONTACT_EMAIL = ""; // e.g. "hello@yourdomain.in"
+var MIGISPACE_CONTACT_EMAIL = "support@migispace.com";
 
 document.documentElement.classList.remove("no-js");
 
