@@ -31,36 +31,74 @@ document.documentElement.classList.remove("no-js");
   if (y) y.textContent = new Date().getFullYear();
 })();
 
-// Contact form: opens the visitor's email app with the message filled in.
+// Contact form: sends the enquiry straight to MIGISPACE_CONTACT_EMAIL in the
+// background through FormSubmit (https://formsubmit.co). No email app opens.
 (function () {
   var form = document.getElementById("contact-form");
   if (!form) return;
   var status = document.getElementById("form-status");
+  var button = form.querySelector("button[type=submit]");
 
   // Pre-select "I am a..." from ?type=owner|investor|tenant
   var type = new URLSearchParams(window.location.search).get("type");
   var map = { owner: "Land owner", investor: "Investor", tenant: "Tenant / guest" };
   if (type && map[type]) form.elements["role"].value = map[type];
 
+  function show(kind, text) {
+    status.className = "form-status " + kind;
+    status.textContent = text;
+  }
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (!MIGISPACE_CONTACT_EMAIL) {
-      status.className = "form-status warn";
-      status.textContent = "Our contact email is being set up. Please check back soon.";
+    var f = form.elements;
+
+    // Spam trap: real visitors never see or fill this field.
+    if (f["_honey"] && f["_honey"].value) return;
+
+    if (!f["phone"].value.trim() && !f["email"].value.trim()) {
+      show("warn", "Please give us a phone number or an email address so we can reply.");
+      f["phone"].focus();
       return;
     }
-    var f = form.elements;
-    var subject = "MigiSpace enquiry – " + f["role"].value + " – " + f["name"].value;
-    var body =
-      "I am a: " + f["role"].value + "\n" +
-      "Name: " + f["name"].value + "\n" +
-      "Phone: " + f["phone"].value + "\n" +
-      "Email: " + f["email"].value + "\n" +
-      "Location: " + f["location"].value + "\n\n" +
-      f["message"].value;
-    window.location.href = "mailto:" + MIGISPACE_CONTACT_EMAIL +
-      "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-    status.className = "form-status ok";
-    status.textContent = "Your email app will open with your message. Press send and we'll reply soon.";
+
+    var data = {
+      "I am a": f["role"].value,
+      "Name": f["name"].value,
+      "Phone": f["phone"].value,
+      "Email": f["email"].value,
+      "Location": f["location"].value,
+      "Message": f["message"].value,
+      "_subject": "MigiSpace enquiry – " + f["role"].value + " – " + f["name"].value,
+      "_template": "table",
+      "_captcha": "false"
+    };
+    if (f["email"].value) data["_replyto"] = f["email"].value;
+
+    button.disabled = true;
+    button.textContent = "Sending…";
+    show("", "");
+
+    fetch("https://formsubmit.co/ajax/" + MIGISPACE_CONTACT_EMAIL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(data)
+    })
+      .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, body: j }; }); })
+      .then(function (r) {
+        if (r.ok && String(r.body.success) === "true") {
+          form.reset();
+          show("ok", "Thank you! Your message has been sent. We'll get back to you soon.");
+        } else {
+          throw new Error((r.body && r.body.message) || "Send failed");
+        }
+      })
+      .catch(function () {
+        show("warn", "Sorry, your message couldn't be sent. Please try again, or email us at " + MIGISPACE_CONTACT_EMAIL + ".");
+      })
+      .then(function () {
+        button.disabled = false;
+        button.textContent = "Send message";
+      });
   });
 })();
